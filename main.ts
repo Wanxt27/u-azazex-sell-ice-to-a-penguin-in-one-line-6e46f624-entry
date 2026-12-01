@@ -20,17 +20,26 @@ const OUTPUT_PATH = join(OUTPUT_DIR, "entry.txt");
 const MAX_CHARS = 199;
 
 // The gate the bounty seals: one line, 1-199 characters, real text.
+// Characters are counted as code points, the way the sealed scorer
+// counts them, not as UTF-16 units — the em-dash must count as one.
 function checkLine(line: string, where: string): void {
-  if (line.length < 1 || line.length > MAX_CHARS) {
+  const chars = [...line].length;
+  if (chars < 1 || chars > MAX_CHARS) {
     throw new Error(
-      `${where}: line must be 1-${MAX_CHARS} characters, got ${line.length}`,
+      `${where}: line must be 1-${MAX_CHARS} characters, got ${chars}`,
     );
   }
   if (line.trim().length === 0) {
     throw new Error(`${where}: line must contain more than whitespace`);
   }
-  if (!line.toLowerCase().includes("penguin") && !line.includes("Antarctica")) {
-    throw new Error(`${where}: line must be a pitch to a penguin`);
+  if (!line.toLowerCase().includes("ice")) {
+    throw new Error(`${where}: line must sell ice`);
+  }
+  if (!line.includes("Antarctica")) {
+    throw new Error(`${where}: line must keep its penguin setting`);
+  }
+  if (!line.includes("—")) {
+    throw new Error(`${where}: line must turn on its em-dash twist`);
   }
 }
 
@@ -44,4 +53,4 @@ if (onDisk !== PITCH) {
   throw new Error("written entry does not match the reviewed line");
 }
 
-console.log(`wrote ${OUTPUT_PATH} (${PITCH.length} characters)`);
+console.log(`wrote ${OUTPUT_PATH} (${[...PITCH].length} characters)`);
